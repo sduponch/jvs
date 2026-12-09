@@ -117,10 +117,11 @@ OUTPUT1 base and recoil masks (0xF0..0xFF).
 - **`data.json`** (both `dist/` and `pkg/` copies when a core has two):
   ```json
   { "name": "JVS Profile", "id": 24, "required": false, "filename": "jvs_vendor.bin",
-    "parameters": "0x203", "extensions": ["bin"], "size_maximum": "0x100", "address": "0x50000000" }
+    "parameters": "0x201", "extensions": ["bin"], "size_maximum": "0x100", "address": "0x50000000" }
   ```
-  `0x203` = bit 0 reloadable from the Pocket menu, bit 1 core-specific folder (`Assets/<platform>/<core id>/`),
-  bit 9 "persist browsed filename": the profile picked in the menu is loaded again at the next core start
+  `0x201` = bit 0 reloadable from the Pocket menu, bit 1 clear: the shared folder `Assets/<platform>/common/`,
+  where the profile library is unpacked (never set bit 1, the core-specific folder: the Pocket would not see the
+  library), bit 9 "persist browsed filename": the profile picked in the menu is loaded again at the next core start
   ("Reset All to Defaults" forgets it). Each reloadable slot adds a line to the core's menu (see the 16-entry
   limit in section 6).
   **Check that the id and the address are free in the core** (bridge address decode in `core_top.sv`:
@@ -160,9 +161,10 @@ OUTPUT1 base and recoil masks (0xF0..0xFF).
   toggled before the SNAC / JVS is used again). Persist the profile choice (bit 9) so the restart happens once.
 - **Reload while running:** hold `jvs_ctrl` in reset during the transfer and 10 ms after the last word
   (`vendor_loading`), so that the init restarts with the new table.
-- Ship profiles in `dist/Assets/<platform>/<core id>/`: an empty `jvs_vendor.bin` (default) and examples
-  (`jvs_vendor.py --p1-x 1:0 --p1-y 1:1 --dout-base "00 00 00" --recoil-trigger "02 00"` for a generic gun:
-  trigger masks are written only when an output option is given).
+- **Ship no profile with the core.** The profiles are the library of this repository (`profiles/`, one
+  `jvs_vendor.py` command per cabinet in `profiles/build.sh`), packed by `scripts/package_profiles.sh` in
+  `Assets/<platform>/common/` for every platform of `profiles/platforms.txt`: add the core's platform there.
+  A new cabinet is added to the library only, never to a core repository.
 
 ## 6. Axes, guns and recoil
 
