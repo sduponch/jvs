@@ -88,6 +88,10 @@ build_saturn() {   # Quartus 25.1 and the CD block firmware (clang 22 + ld.lld f
     clone sduponch/pocket_saturn_core jvs
     cd "$WORK/src"
     local llvm=${LLVM:-/usr/lib/llvm-22/bin}
+    # The SMPC's program is not in the repository (its README): Saturn_MiSTer's, at the commit the README names
+    local mif=src/fpga/rtl/Saturn/SMPC/smpc.mif
+    curl -sfL https://raw.githubusercontent.com/MiSTer-devel/Saturn_MiSTer/9aa9449/rtl/Saturn/SMPC/smpc.mif -o "$mif"
+    echo "7c0737346fdeb280165cdff7fca0e86f6d7b871156df94c8c91c6cd1c7a1f28e  $mif" | sha256sum -c -
     SMPC_FW=1 CD_SRC=1 LLVM="$llvm" LD_LLD="$llvm/ld.lld" sh src/fw/cdb/build.sh
     compile src/fpga ap_core
     rev src/fpga/output_files/ap_core.rbf dist/Cores/akoaysigod.Saturn/bitstream.rbf_r
