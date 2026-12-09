@@ -21,6 +21,19 @@
 // Incompatible: "No Brand;NAOMI Converter98701;ver2.0" (frames are ignored)
 //////////////////////////////////////////////////////////////////////
 
+// Area option JVS_RAM_MLAB: no M10K block, for a core that has none left (3 blocks saved).
+// The TX / RX frame buffers go to MLABs: MLABs have no read-during-write mode, hence
+// no_rw_check; they are never read and written at the same address in the same cycle
+// (TX: written in TX_IDLE, read in TX_DATA; RX: read only after the frame is validated).
+// The command FIFO (16 bytes, two read addresses) goes to logic.
+`ifdef JVS_RAM_MLAB
+`define JVS_RAMSTYLE (* ramstyle = "MLAB, no_rw_check" *)
+`define JVS_FIFOSTYLE (* ramstyle = "logic" *)
+`else
+`define JVS_RAMSTYLE (* ram_style = "block" *)
+`define JVS_FIFOSTYLE
+`endif
+
 module jvs_com
 #(
     parameter MASTER_CLK_FREQ = 50_000_000,
@@ -152,11 +165,11 @@ module jvs_com
     reg                        tx_bram_rd_valid;
 
     // TX BRAM array - integrated Block RAM
-    (* ram_style = "block" *) reg [7:0] tx_bram_array [0:JVS_BUFFER_SIZE-1];
+    `JVS_RAMSTYLE reg [7:0] tx_bram_array [0:JVS_BUFFER_SIZE-1];
     reg tx_bram_rd_en_d1; // Pipeline register for tx valid signal
 
     // Command FIFO for multi-command frame tracking
-    reg [7:0]   cmd_fifo [0:CMD_FIFO_SIZE-1];          // FIFO to store commands (parameterized)
+    `JVS_FIFOSTYLE reg [7:0]   cmd_fifo [0:CMD_FIFO_SIZE-1];          // FIFO to store commands (parameterized)
     reg [CMD_ADDR_BITS-1:0] cmd_write_ptr;             // Auto-sized write pointer
     reg [CMD_ADDR_BITS-1:0] cmd_read_ptr;              // Auto-sized read pointer
     reg [CMD_ADDR_BITS:0]   cmd_count;                 // Auto-sized counter with overflow bit
@@ -183,7 +196,7 @@ module jvs_com
     reg                        rx_bram_rd_valid;
 
     // RX BRAM array - integrated Block RAM
-    (* ram_style = "block" *) reg [7:0] rx_bram_array [0:JVS_BUFFER_SIZE-1];
+    `JVS_RAMSTYLE reg [7:0] rx_bram_array [0:JVS_BUFFER_SIZE-1];
     reg rx_bram_rd_en_d1; // Pipeline register for rx valid signal
     
     // Internal frame buffers
