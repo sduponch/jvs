@@ -15,7 +15,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 # ---------------------------------------------------------------- helpers
 clone() {   # clone <owner/repo> <branch>: the fork's branch with its submodules, into $WORK/src
     rm -rf "$WORK/src"
-    git clone -q --depth 1 --branch "$2" --recurse-submodules --shallow-submodules "https://github.com/$1.git" "$WORK/src"
+    git clone -q --depth 1 --branch "$2" --recurse-submodules "https://github.com/$1.git" "$WORK/src"   # (submodules in full: their pinned commit is often not a branch tip)
     REPO=$1; BRANCH=$2
     COMMIT=$(git -C "$WORK/src" rev-parse --short HEAD)
 }
@@ -110,7 +110,7 @@ build_psx() {      # Quartus 25.1: the analogizer-jvs folder (the 0.6.2 release 
     git clone -q --depth 1 --branch jvs https://github.com/sduponch/openfpga-PlayStation.git "$WORK/src"
     REPO=sduponch/openfpga-PlayStation; BRANCH=jvs
     COMMIT=$(git -C "$WORK/src" rev-parse --short HEAD)
-    git -C "$WORK/src" submodule update -q --init --depth 1 analogizer-jvs/jvs     # (references/ is not needed)
+    git -C "$WORK/src" submodule update -q --init analogizer-jvs/jvs     # (references/ is not needed)
     "$WORK/src/analogizer-jvs/build.sh" "$WORK/psx"
     summarize "$WORK/psx/work/project/output_files"
     pack "$WORK/psx/package"
