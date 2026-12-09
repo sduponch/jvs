@@ -47,14 +47,16 @@ This repository contains a complete JVS (JAMMA Video Standard) Master controller
 
 ## Work In Progress - Getting Latest Build
 
-A test core has been developed in collaboration with **@RndMnkIII**. You can download the latest version on this page:
+Test builds of every core with JVS support (JVS Debugger, NES, SNES, Genesis, Neo Geo, Saturn, PlayStation, Nintendo 64 / MIRLO64,
+each from the JVS branch of its fork) and the JVS profile library are published on one page, rebuilt from `main`
+(see [scripts/ci/README.md](scripts/ci/README.md)). The JVS Debugger core was developed in collaboration with **@RndMnkIII**.
 
 ### Public Downloads (No GitHub Account Required)
 
 **[Download Latest Build](https://sduponch.github.io/jvs/)** - Direct download, always up-to-date!
 
 ### Alternative (GitHub Account Required)
-**📥 [GitHub Actions](https://github.com/sduponch/jvs/actions/workflows/quartus-build.yml?query=branch%3Amain+is%3Asuccess)** - Download `jvs-debugger-outputs` artifact
+**📥 [GitHub Actions](https://github.com/sduponch/jvs/actions/workflows/quartus-build.yml?query=branch%3Amain+is%3Asuccess)** - Download the `build-<core>` artifacts
 
 ### Installation Steps:
 1. **Pre-configure your Analog Pocket** with [AnalogizerConfigurator](https://github.com/RndMnkIII/AnalogizerConfigurator)
