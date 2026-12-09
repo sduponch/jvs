@@ -413,12 +413,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      actions: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
     - uses: actions/checkout@v7
     - name: Collect the builds
@@ -430,10 +424,27 @@ jobs:
     - name: Make the page
       run: python3 scripts/ci/make_site.py builds site
     - uses: actions/configure-pages@v6
+    # One artifact name per attempt: a re-run would otherwise leave several "github-pages" in the run
     - uses: actions/upload-pages-artifact@v5
       with:
         path: site
+        name: github-pages-${{ github.run_attempt }}
+
+  # Deployed by its own job, once the page's artifact is listed (deploying in the job that uploads it raced the API)
+  deploy:
+    needs: site
+    if: always() && needs.site.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      actions: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
     - name: Deploy to GitHub Pages
       id: deployment
       uses: actions/deploy-pages@v5
-
+      with:
+        artifact_name: github-pages-${{ github.run_attempt }}
