@@ -47,7 +47,7 @@ This repository contains a complete JVS (JAMMA Video Standard) Master controller
 
 ## Work In Progress - Getting Latest Build
 
-Test builds of every core with JVS support (JVS Debugger, NES, SNES, Genesis, Neo Geo, Saturn, Nintendo 64 / MIRLO64,
+Test builds of every core with JVS support (JVS Debugger, NES, SNES, Genesis, Neo Geo, Saturn, PlayStation, Nintendo 64 / MIRLO64,
 each from the JVS branch of its fork) and the JVS profile library are published on one page, rebuilt from `main`
 (see [scripts/ci/README.md](scripts/ci/README.md)). The JVS Debugger core was developed in collaboration with **@RndMnkIII**.
 

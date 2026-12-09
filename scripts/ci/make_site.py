@@ -16,7 +16,7 @@ builds, site = sys.argv[1], sys.argv[2]
 os.makedirs(site, exist_ok=True)
 run = {k: os.environ.get(k, "") for k in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID", "GITHUB_SHA")}
 
-ORDER = ["jvs_debugger", "nes", "snes", "genesis", "neogeo", "saturn", "mirlo64"]
+ORDER = ["jvs_debugger", "nes", "snes", "genesis", "neogeo", "saturn", "psx", "mirlo64"]
 records = []
 for f in sorted(os.listdir(builds)):
     if f.endswith(".json"):

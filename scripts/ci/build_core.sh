@@ -2,7 +2,7 @@
 # Builds one Analogue Pocket core with JVS support from its fork's JVS branch and packs it for the SD card.
 #   scripts/ci/build_core.sh <core> <work dir> <out dir>
 #   -> <out dir>/<core>.zip (unpack at the SD card's root) and <out dir>/<core>.json (what the download page shows)
-# Cores: nes snes genesis neogeo saturn mirlo64 (the list and the recipes are below, one function each).
+# Cores: nes snes genesis neogeo saturn mirlo64 psx (the list and the recipes are below, one function each).
 # quartus_sh is taken from the PATH: Quartus itself, or scripts/ci/quartus_docker/quartus_sh (a Quartus image).
 # Each core is built at the jvs submodule commit its branch pins: the core and the library are tested together there.
 set -euo pipefail
@@ -104,7 +104,19 @@ build_mirlo64() {  # Quartus 25.1, a MIPS GCC (MIPS_CC / MIPS_BIN), meson and ni
     pack "$WORK/pkg"
 }
 
+build_psx() {      # Quartus 25.1: the analogizer-jvs folder (the 0.6.2 release project + JVS), its own build.sh
+    NAME="PlayStation (GuardianSoul.PlayStation, JVS variant: RGBHV 31 kHz only)"
+    rm -rf "$WORK/src"
+    git clone -q --depth 1 --branch jvs https://github.com/sduponch/openfpga-PlayStation.git "$WORK/src"
+    REPO=sduponch/openfpga-PlayStation; BRANCH=jvs
+    COMMIT=$(git -C "$WORK/src" rev-parse --short HEAD)
+    git -C "$WORK/src" submodule update -q --init --depth 1 analogizer-jvs/jvs     # (references/ is not needed)
+    "$WORK/src/analogizer-jvs/build.sh" "$WORK/psx"
+    summarize "$WORK/psx/work/project/output_files"
+    pack "$WORK/psx/package"
+}
+
 case "$CORE" in
-    nes|snes|genesis|neogeo|saturn|mirlo64) "build_$CORE" ;;
+    nes|snes|genesis|neogeo|saturn|mirlo64|psx) "build_$CORE" ;;
     *) echo "unknown core: $CORE" >&2; exit 2 ;;
 esac

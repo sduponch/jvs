@@ -7,7 +7,7 @@
 | `simulation-regression` | GitHub | the jvs library's Verilator regression |
 | `quartus-build` | GitHub, Quartus 21.1 image | JVS_Debugger with this jvs branch |
 | `cores` | GitHub, Quartus 21.1 image | NES, SNES, Genesis, Neo Geo: the `jvs` branch of each sduponch fork |
-| `cores-quartus25` | self-hosted, Quartus 25.1 | Saturn (`jvs`) and MIRLO64 (`jvs-host`) |
+| `cores-quartus25` | self-hosted, Quartus 25.1 | Saturn (`jvs`), PlayStation (`jvs`) and MIRLO64 (`jvs-host`) |
 | `profiles` | GitHub | `jvs_profiles.zip` (when the branch has `profiles/`) |
 | `site` | GitHub | the download page, https://sduponch.github.io/jvs/, from `main` only |
 
@@ -18,9 +18,9 @@ variant, reverses the bitstreams' bits for the Pocket and zips the core's `dist`
 
 The page lists the builds of its run: a core whose build failed is missing until the next good one.
 
-## The self-hosted runner (Saturn, MIRLO64)
+## The self-hosted runner (Saturn, PlayStation, MIRLO64)
 
-The Saturn and MIRLO64 are made with Quartus 25.1 Lite, which has no public Docker image: they are built on a machine
+The Saturn, the PlayStation and MIRLO64 are made with Quartus 25.1 Lite, which has no public Docker image: they are built on a machine
 of ours. Until the runner is set up, `cores-quartus25` is skipped (the repository variable below is not `true`).
 
 1. **Tools on the machine:** Quartus Prime Lite 25.1std; for the Saturn's CD block firmware clang 22 and ld.lld

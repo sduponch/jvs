@@ -3,7 +3,8 @@ name: JVS Submodule Quartus Compilation
 # The simulation regression, JVS_Debugger with this jvs branch, and every core with JVS support from its fork's JVS
 # branch (scripts/ci/build_core.sh), published together on the download page (https://sduponch.github.io/jvs/)
 # from main. Cores need Quartus 21.1 (GitHub's runners, a Quartus image) or 25.1 (the self-hosted runner labelled
-# quartus25, used only when the repository variable SELF_HOSTED_RUNNER is true; see scripts/ci/README.md).
+# quartus25: Saturn, MIRLO64, PlayStation; used only when the repository variable SELF_HOSTED_RUNNER is true;
+# see scripts/ci/README.md).
 on:
   workflow_dispatch:
   push:
@@ -380,7 +381,7 @@ jobs:
       fail-fast: false
       max-parallel: 1        # one Quartus at a time on the machine
       matrix:
-        core: [ saturn, mirlo64 ]
+        core: [ saturn, mirlo64, psx ]
     steps:
     - uses: actions/checkout@v7
     - name: Build ${{ matrix.core }}
