@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# quartus_sh from a Quartus image ($QUARTUS_IMAGE), for a runner without Quartus: put this folder first in the PATH.
+# The workspace is mounted at the same path, so the current directory and the paths given stay valid.
+set -euo pipefail
+ROOT=${QUARTUS_MOUNT:-${GITHUB_WORKSPACE:-$PWD}}
+exec docker run --rm -v "$ROOT:$ROOT" -w "$PWD" --user "$(id -u):$(id -g)" -e HOME=/tmp \
+    --entrypoint quartus_sh "${QUARTUS_IMAGE:?QUARTUS_IMAGE: the Quartus image}" "$@"

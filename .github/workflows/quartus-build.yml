@@ -1,11 +1,21 @@
 name: JVS Submodule Quartus Compilation
 
+# The simulation regression, JVS_Debugger with this jvs branch, and every core with JVS support from its fork's JVS
+# branch (scripts/ci/build_core.sh), published together on the download page (https://sduponch.github.io/jvs/)
+# from main. Cores need Quartus 21.1 (GitHub's runners, a Quartus image) or 25.1 (the self-hosted runner labelled
+# quartus25, used only when the repository variable SELF_HOSTED_RUNNER is true; see scripts/ci/README.md).
 on:
   workflow_dispatch:
   push:
     branches: [ main, develop ]
   pull_request:
     branches: [ main ]
+  schedule:
+    - cron: '0 3 * * 1'      # every Monday: the forks' JVS branches move without this repository
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   # Simulation regression (open source Verilator, no license needed):
@@ -48,9 +58,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      actions: read       # required by actions/deploy-pages since v4
-      pages: write
-      id-token: write
 
     # Quartus runs in a docker image with Quartus Lite preinstalled: the Altera installer
     # download now requires a login (the downloads.intel.com link is gone). 21.1.1 is the
@@ -276,20 +283,31 @@ jobs:
           echo "" >> package/BUILD_INFO.md
         fi
 
-    - name: Setup Pages
-      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: actions/configure-pages@v6
+    - name: Record JVS_Debugger for the download page
+      run: |
+        mkdir -p builds
+        cp JVS_Debugger/package/jvs_debugger_complete_package.zip builds/jvs_debugger.zip
+        python3 - <<'PY'
+        import json, datetime, subprocess, re
+        fits = []
+        try:
+            t = open("JVS_Debugger/src/fpga/output_files/JVS_Debugger.fit.summary").read()
+            fits = [re.search(r"Logic utilization.*?: *(.*)", t).group(1)]
+        except Exception:
+            pass
+        commit = subprocess.run(["git", "-C", "JVS_Debugger", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+        json.dump({"core": "jvs_debugger", "name": "JVS Debugger (RndMnkIII.JVS_Debugger)", "repo": "RndMnkIII/JVS_Debugger",
+                   "branch": "${{ steps.debugger.outputs.ref }}", "commit": commit,
+                   "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "fits": fits},
+                  open("builds/jvs_debugger.json", "w"), indent=1)
+        PY
 
-    - name: Upload to Pages
-      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: actions/upload-pages-artifact@v5
+    - name: Upload the JVS_Debugger build
+      uses: actions/upload-artifact@v7
       with:
-        path: JVS_Debugger/package
-
-    - name: Deploy to GitHub Pages
-      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: actions/deploy-pages@v5
-      id: deployment
+        name: build-jvs_debugger
+        path: builds/
+        retention-days: 30
 
     - name: Upload build artifacts
       uses: actions/upload-artifact@v7
@@ -313,5 +331,115 @@ jobs:
           exit 1
         fi
 
+  # Cores built with Quartus 21.1 on GitHub's runners (Quartus image). Not on pull requests: hours of compile.
+  cores:
+    needs: simulation-regression
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        core: [ nes, snes, genesis, neogeo ]
+    env:
+      QUARTUS_IMAGE: raetro/quartus:21.1.1
+    steps:
+    - uses: actions/checkout@v7
+    - name: Free disk space
+      run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+    - name: Pull the Quartus image
+      run: docker pull "$QUARTUS_IMAGE"
+    - name: Build ${{ matrix.core }}
+      run: |
+        export PATH="$GITHUB_WORKSPACE/scripts/ci/quartus_docker:$PATH"
+        scripts/ci/build_core.sh ${{ matrix.core }} "$GITHUB_WORKSPACE/work" "$GITHUB_WORKSPACE/builds"
+    - name: Upload the build
+      uses: actions/upload-artifact@v7
+      with:
+        name: build-${{ matrix.core }}
+        path: builds/
+        retention-days: 30
+    - name: Upload the reports when it fails
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: reports-${{ matrix.core }}
+        path: |
+          work/src/**/output_files/*.summary
+          work/src/**/output_files/*.rpt
+        retention-days: 7
 
+  # Cores built with Quartus 25.1 on the self-hosted runner (labels self-hosted, quartus25): only when the repository
+  # variable SELF_HOSTED_RUNNER is 'true', so that the workflow does not wait for a runner that is off.
+  cores-quartus25:
+    needs: simulation-regression
+    if: github.event_name != 'pull_request' && vars.SELF_HOSTED_RUNNER == 'true'
+    runs-on: [ self-hosted, quartus25 ]
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 1        # one Quartus at a time on the machine
+      matrix:
+        core: [ saturn, mirlo64 ]
+    steps:
+    - uses: actions/checkout@v7
+    - name: Build ${{ matrix.core }}
+      run: |
+        export PATH="${{ vars.QUARTUS25_BIN || '/opt/altera_lite/25.1std/quartus/bin' }}:$PATH"
+        rm -rf "$GITHUB_WORKSPACE/builds"
+        scripts/ci/build_core.sh ${{ matrix.core }} "$GITHUB_WORKSPACE/work" "$GITHUB_WORKSPACE/builds"
+    - name: Upload the build
+      uses: actions/upload-artifact@v7
+      with:
+        name: build-${{ matrix.core }}
+        path: builds/
+        retention-days: 30
+
+  # The JVS profile library (profiles/, scripts/package_profiles.sh), when this branch has it
+  profiles:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Pack the profiles
+      run: |
+        mkdir -p builds
+        if [ -x scripts/package_profiles.sh ]; then scripts/package_profiles.sh builds/jvs_profiles.zip; fi
+    - name: Upload the profiles
+      uses: actions/upload-artifact@v7
+      with:
+        name: build-profiles
+        path: builds/
+        if-no-files-found: ignore
+        retention-days: 30
+
+  # The download page: every build of this run, from main (and from a manual run on main)
+  site:
+    needs: [ quartus-build, cores, cores-quartus25, profiles ]
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - uses: actions/checkout@v7
+    - name: Collect the builds
+      uses: actions/download-artifact@v7
+      with:
+        pattern: build-*
+        merge-multiple: true
+        path: builds
+    - name: Make the page
+      run: python3 scripts/ci/make_site.py builds site
+    - uses: actions/configure-pages@v6
+    - uses: actions/upload-pages-artifact@v5
+      with:
+        path: site
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v5
 
