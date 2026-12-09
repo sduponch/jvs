@@ -17,7 +17,7 @@ module jvs_host_seq #(
     parameter int RESET_MS    = 1000,       // from enable to the first reset, and between the two resets
     parameter int ADDR_MS     = 3000,       // from the second reset to SETADDR (a Sega 838-13683B ignores it 100 ms after)
     parameter int POLL_MS     = 16,         // a poll's start to the next one (>= 10 ms between an answer and the next poll)
-    parameter int WATCHDOG_MS = 500         // no good poll answer for so long: the init again
+    parameter int WATCHDOG_MS = 500         // no good poll answer for so long: the init again (all ms parameters < 4096)
 ) (
     input  wire         clk, rst,
     input  wire         enable,             // the JVS is selected (level in clk)
@@ -32,6 +32,7 @@ module jvs_host_seq #(
     input  wire  [6:0]  ans_k,
     input  wire  [7:0]  ans_d,
     input  wire         ans_good,
+    input  wire         ms_tick,            // jvs_host's millisecond (one clock a ms)
     // the players
     output reg   [15:0] p1 = 16'd0,
     output reg   [15:0] p2 = 16'd0,
@@ -39,17 +40,10 @@ module jvs_host_seq #(
 );
 assign sel_rd = 1'b0;
 
-localparam int MS = CLK_HZ / 1000;
 localparam [3:0] R_CTRL = 4'd1, R_XFER = 4'd3, R_PTR = 4'd4, R_DATA = 4'd5;
 localparam [1:0] F_RESET = 2'd0, F_ADDR = 2'd1, F_POLL = 2'd2;
 
-// ---------------------------------------------------------------- milliseconds
-reg  [$clog2(MS)-1:0] mc = '0;
-reg                   tick = 1'b0;
-always @(posedge clk) begin
-    tick <= mc == MS - 1;
-    mc   <= mc == MS - 1 ? '0 : mc + 1'b1;
-end
+wire tick = ms_tick;
 
 // ---------------------------------------------------------------- the frames (node, then the data; jvs_host adds the rest)
 reg  [1:0]  frame;
@@ -78,10 +72,10 @@ endfunction
 typedef enum logic [3:0] { S_OFF, S_WAIT, S_PTR, S_DATA, S_CTRL, S_XFER, S_BUSY0, S_BUSY, S_NEXT, S_RUN, S_STOP } st_t;
 st_t         st = S_OFF;
 reg  [1:0]   step;                          // 0 the first reset, 1 the second, 2 SETADDR, 3 the polls
-reg  [11:0]  wait_ms;
+reg  [11:0]  wait_ms;                       // S_WAIT: ms to wait; S_RUN: ms left without a good answer (the watchdog)
 reg          got;                           // SETADDR: a good answer came
-reg  [7:0]   status, report, b11, b12, b21, b22;
-reg  [9:0]   dog;
+reg          ok;                            // this answer's STATUS and first REPORT are 01
+reg  [7:0]   b11, b12, b21, b22;
 
 task automatic write(input [3:0] ad, input [31:0] v); sel_wr <= 1'b1; a <= ad; wd <= v; endtask
 task automatic go(input [1:0] s, input [11:0] ms);
@@ -92,8 +86,8 @@ endtask
 always @(posedge clk) begin
     sel_wr <= 1'b0;
     if (ans_stb) case (ans_k)
-        7'd2: status <= ans_d;
-        7'd3: report <= ans_d;
+        7'd2: ok <= ans_d == 8'h01;
+        7'd3: ok <= ok && ans_d == 8'h01;
         7'd5: b11 <= ans_d;
         7'd6: b12 <= ans_d;
         7'd7: b21 <= ans_d;
@@ -118,7 +112,7 @@ always @(posedge clk) begin
         if ({1'b0, idx} == flen - 3'd1) st <= S_CTRL;
     end
     S_CTRL: begin write(R_CTRL, 32'd1 | {30'd0, step == 2'd3, 1'b0} | 32'(POLL_MS) << 8); st <= S_XFER; end
-    S_XFER: begin write(R_XFER, {29'd0, flen}); got <= 1'b0; dog <= 10'(WATCHDOG_MS); st <= step == 2'd3 ? S_RUN : S_BUSY0; end
+    S_XFER: begin write(R_XFER, {29'd0, flen}); got <= 1'b0; wait_ms <= 12'(WATCHDOG_MS); st <= step == 2'd3 ? S_RUN : S_BUSY0; end
     S_BUSY0: st <= S_BUSY;                                                // (XFER's BUSY shows the clock after the write)
     S_BUSY: begin a <= R_XFER; if (!rd[31]) st <= S_NEXT; end
     S_NEXT: case (step)
@@ -128,14 +122,14 @@ always @(posedge clk) begin
     endcase
     S_RUN: begin
         if (ans_good) begin
-            dog <= 10'(WATCHDOG_MS);
-            if (status == 8'h01 && report == 8'h01) begin p1 <= keys(b11, b12); p2 <= keys(b21, b22); online <= 1'b1; end
+            wait_ms <= 12'(WATCHDOG_MS);
+            if (ok) begin p1 <= keys(b11, b12); p2 <= keys(b21, b22); online <= 1'b1; end
         end else if (tick) begin
-            if (dog == '0) begin
+            if (wait_ms == '0) begin
                 p1 <= '0; p2 <= '0; online <= 1'b0;
                 write(R_CTRL, 32'd1 | 32'(POLL_MS) << 8);                   // POLL off
                 go(2'd0, 12'(RESET_MS));
-            end else dog <= dog - 1'b1;
+            end else wait_ms <= wait_ms - 1'b1;
         end
     end
     S_STOP: begin write(R_CTRL, 32'd0); p1 <= '0; p2 <= '0; online <= 1'b0; st <= S_OFF; end

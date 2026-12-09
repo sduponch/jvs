@@ -48,7 +48,8 @@ module jvs_host #(
     output wire         ans_stb,            // a byte of the answer, unescaped: ans_d, its place ans_k (0 the node, 1 the length, 2 the status ...)
     output wire  [6:0]  ans_k,
     output wire  [7:0]  ans_d,
-    output logic        ans_good            // one clock: the answer is over and its sum is good (the bytes since its ans_k 0 stand)
+    output logic        ans_good,           // one clock: the answer is over and its sum is good (the bytes since its ans_k 0 stand)
+    output wire         ms_tick             // one clock a millisecond (jvs_host_seq's time)
 );
 
 localparam int DIV  = (CLK_HZ + BAUD / 2) / BAUD;              // clocks of a bit
@@ -82,6 +83,7 @@ always_ff @(posedge clk) begin rx1 <= rx | ~own; rx_s <= rx1; se1 <= sense; se_s
 logic [15:0] ms_c = '0;
 logic [7:0]  pm;
 wire         ms_end = ms_c == 16'(MS - 1);
+assign ms_tick = ms_end;
 
 // ---------------------------------------------------------------- the sequencer: the frame out, then the answer in
 logic [6:0]  n;                             // the frame being sent: bytes from the buffer

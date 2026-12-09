@@ -15,7 +15,7 @@ reg  [31:0]  wd = 0;
 wire [31:0]  rd;
 wire         en, tx, dir, rx, sense;
 jvs_host host (.clk, .rst, .sel_wr, .sel_rd, .a, .wd, .rd, .own, .en, .tx, .dir, .rx, .sense, .div(11'd0),
-              .ans_stb(), .ans_k(), .ans_d(), .ans_good());
+              .ans_stb(), .ans_k(), .ans_d(), .ans_good(), .ms_tick());
 
 // the bus: the host's driver while DIR, else the board's, else the fail-safe bias (idle, 1); the host's receiver is off while DIR
 wire         de, dtx;

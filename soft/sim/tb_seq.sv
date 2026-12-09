@@ -15,11 +15,11 @@ wire         ans_stb, ans_good;
 wire [6:0]   ans_k;
 wire [7:0]   ans_d;
 wire [15:0]  p1, p2;
-wire         online;
+wire         online, ms_tick;
 jvs_host #(.CLK_HZ(CLK_HZ), .ERRORS(0)) host (.clk, .rst, .sel_wr, .sel_rd, .a, .wd, .rd, .own(1'b1), .en, .tx, .dir, .rx, .sense,
-    .div(11'd0), .ans_stb, .ans_k, .ans_d, .ans_good);
+    .div(11'd0), .ans_stb, .ans_k, .ans_d, .ans_good, .ms_tick);
 jvs_host_seq #(.CLK_HZ(CLK_HZ), .RESET_MS(3), .ADDR_MS(5), .POLL_MS(16), .WATCHDOG_MS(100)) seq (.clk, .rst, .enable,
-    .sel_wr, .sel_rd, .a, .wd, .rd, .ans_stb, .ans_k, .ans_d, .ans_good, .p1, .p2, .online);
+    .sel_wr, .sel_rd, .a, .wd, .rd, .ans_stb, .ans_k, .ans_d, .ans_good, .ms_tick, .p1, .p2, .online);
 
 wire         de, dtx;
 wire         bus = dir ? tx : de ? dtx : 1'b1;
