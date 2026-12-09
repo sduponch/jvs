@@ -343,6 +343,7 @@ jobs:
         core: [ nes, snes, genesis, neogeo ]
     env:
       QUARTUS_IMAGE: raetro/quartus:21.1.1
+      QUARTUS_AS_ROOT: 1      # as another user the debug fabric (alt_sld_fab, for the JTAG memory editors) is not generated
     steps:
     - uses: actions/checkout@v7
     - name: Free disk space
