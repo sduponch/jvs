@@ -5,6 +5,7 @@
 `default_nettype none
 module tb_seq;
 localparam int CLK_HZ = 62_500_000;
+parameter int ANA = 4;                          // analog channels read (0: switches only)
 reg          clk = 0, rst = 1, enable = 0;
 always #8 clk = ~clk;                           // 62.5 MHz
 
@@ -16,21 +17,23 @@ wire [6:0]   ans_k;
 wire [7:0]   ans_d;
 wire [15:0]  p1, p2;
 wire         online, ms_tick;
+wire [(ANA > 0 ? 16 * ANA : 16)-1:0] an;
 jvs_host #(.CLK_HZ(CLK_HZ), .ERRORS(0)) host (.clk, .rst, .sel_wr, .sel_rd, .a, .wd, .rd, .own(1'b1), .en, .tx, .dir, .rx, .sense,
     .div(11'd0), .ans_stb, .ans_k, .ans_d, .ans_good, .ms_tick);
-jvs_host_seq #(.CLK_HZ(CLK_HZ), .RESET_MS(3), .ADDR_MS(5), .POLL_MS(16), .WATCHDOG_MS(100)) seq (.clk, .rst, .enable,
-    .sel_wr, .sel_rd, .a, .wd, .rd, .ans_stb, .ans_k, .ans_d, .ans_good, .ms_tick, .p1, .p2, .online);
+jvs_host_seq #(.CLK_HZ(CLK_HZ), .RESET_MS(3), .ADDR_MS(5), .POLL_MS(16), .WATCHDOG_MS(100), .ANALOG(ANA)) seq (.clk, .rst, .enable,
+    .sel_wr, .sel_rd, .a, .wd, .rd, .ans_stb, .ans_k, .ans_d, .ans_good, .ms_tick, .p1, .p2, .online, .an);
 
 wire         de, dtx;
 wire         bus = dir ? tx : de ? dtx : 1'b1;
 assign rx = dir ? 1'b1 : bus;
 reg  [7:0]   d_mode = 0;
 reg  [63:0]  d_sw = 64'h0;
+reg  [127:0] d_an = 128'h0;
 wire [31:0]  d_frames, d_bad, d_ans;
 wire [7:0]   d_addr, d_nout;
 wire [7:0]   d_out [0:7];
 jvs_dev dev (.clk, .rst, .bus, .de, .txd(dtx), .sense, .div(16'(CLK_HZ / 115200)), .delay_us(16'd40), .mode(d_mode), .sw(d_sw),
-             .an(128'h0), .n_frames(d_frames), .n_bad(d_bad), .n_ans(d_ans), .addr(d_addr), .last_out(d_out), .n_out(d_nout));
+             .an(d_an), .n_frames(d_frames), .n_bad(d_bad), .n_ans(d_ans), .addr(d_addr), .last_out(d_out), .n_out(d_nout));
 
 integer      fails = 0, checks = 0;
 task automatic check(input bit c, input string what);
@@ -61,6 +64,13 @@ initial begin
     check(online, "the board answers the polls");
     check(p1 == 16'h8041, $sformatf("P1 start, up, push 3: %04h", p1));
     check(p2 == 16'h2010, $sformatf("P2 push 1, push 10: %04h", p2));
+    if (ANA > 0) begin
+        d_an = {64'h0, 16'hFFC0, 16'h0040, 16'hA55A, 16'h8000};   // channels 3..0
+        ms(40);
+        check(an[15:0] == 16'h8000 && an[31:16] == 16'hA55A, $sformatf("analog channels 0, 1: %04h %04h", an[15:0], an[31:16]));
+        if (ANA >= 4) check(an[47:32] == 16'h0040 && an[63:48] == 16'hFFC0, $sformatf("analog channels 2, 3: %04h %04h", an[47:32], an[63:48]));
+        check(p1 == 16'h8041, $sformatf("P1 unchanged with the analog read: %04h", p1));
+    end
 
     // P1: service, down, left, right, push 1, push 2 (byte 1 5F); push 4..9 (byte 2 7E)
     d_sw = sw(8'h00, 8'h5F, 8'h7E, 8'h00, 8'h00);
@@ -77,6 +87,7 @@ initial begin
     d_mode = 8'h01;
     ms(130);
     check(!online && p1 == 0 && p2 == 0, "no answer: the switches are released");
+    if (ANA > 0) check(an == '0, "no answer: the analog channels read 0");
     d_mode = 8'h00;
     ms(60);
     check(online && p1 == 16'h5FBE, $sformatf("the board back: the init again, P1 %04h", p1));
