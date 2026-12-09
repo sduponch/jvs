@@ -6,8 +6,8 @@ All notable changes to the JVS protocol implementation will be documented in thi
 
 ### Added
 - `profiles/`: the JVS profiles shared by every core (`jvs_vendor.bin` with the adapter MAINID,
-  `jvs_vendor_empty.bin`, `jvs_gun_p1.bin`, `jvs_namco_timecrisis4.bin`, `jvs_sega_recoil_test.bin`,
-  `jvs_initiald8.bin`), built by `profiles/build.sh`; `scripts/package_profiles.sh` packs them in
+  `jvs_vendor_empty.bin`, `jvs_gun_p1.bin`, `namco_timecrisis_4.bin`, `jvs_sega_recoil_test.bin`,
+  `sega_initial_D_5678.bin`), built by `profiles/build.sh`; `scripts/package_profiles.sh` packs them in
   `Assets/<platform>/common/` for every platform of `profiles/platforms.txt` (jvs_profiles.zip)
 - `jvs_bus_state_t` enum in `jvs_node_info_pkg` and `o_bus_state` output on `jvs_ctrl`
   (NO_DEVICE / ADDRESSING / INIT / READY / ERROR / LINK_LOST)

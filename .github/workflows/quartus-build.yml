@@ -2,8 +2,8 @@ name: JVS Submodule Quartus Compilation
 
 # The simulation regression, JVS_Debugger with this jvs branch, and every core with JVS support from its fork's JVS
 # branch (scripts/ci/build_core.sh), published together on the download page (https://sduponch.github.io/jvs/)
-# from main. Every core is built on GitHub's runners with a Quartus image: Lite 21.1 (raetro) or Lite 23.1
-# (chriz2600, for the cores made with 25.1); see scripts/ci/README.md.
+# from main. The cores are built on GitHub's runners with a public image of Quartus Lite 23.1 (as 25.1, the version
+# they are made with); JVS_Debugger with Lite 21.1. See scripts/ci/README.md.
 on:
   workflow_dispatch:
   push:
@@ -331,48 +331,11 @@ jobs:
           exit 1
         fi
 
-  # Cores built with Quartus 21.1 on GitHub's runners (Quartus image). Not on pull requests: hours of compile.
+  # The cores, all made with Quartus 25.1 (the NES, SNES and PSX fill 97-99 % of the FPGA: Quartus 21.1 does not fit
+  # the SNES). Built with the public image of Quartus Lite 23.1std.1 that MIRLO64's nightly uses (named by its digest):
+  # for this device 23.1 places and routes as 25.1 does, the same seed gives the same bitstream. The Saturn needs
+  # LLVM 22 for its CD block firmware, MIRLO64 a MIPS GCC (Ubuntu 24.04 still has one). Not on pull requests.
   cores:
-    needs: simulation-regression
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      matrix:
-        core: [ nes, snes, genesis, neogeo ]
-    env:
-      QUARTUS_IMAGE: raetro/quartus:21.1.1
-    steps:
-    - uses: actions/checkout@v7
-    - name: Free disk space
-      run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-    - name: Pull the Quartus image
-      run: docker pull "$QUARTUS_IMAGE"
-    - name: Build ${{ matrix.core }}
-      run: |
-        export PATH="$GITHUB_WORKSPACE/scripts/ci/quartus_docker:$PATH"
-        scripts/ci/build_core.sh ${{ matrix.core }} "$GITHUB_WORKSPACE/work" "$GITHUB_WORKSPACE/builds"
-    - name: Upload the build
-      uses: actions/upload-artifact@v7
-      with:
-        name: build-${{ matrix.core }}
-        path: builds/
-        retention-days: 30
-    - name: Upload the reports when it fails
-      if: failure()
-      uses: actions/upload-artifact@v7
-      with:
-        name: reports-${{ matrix.core }}
-        path: |
-          work/src/**/output_files/*.summary
-          work/src/**/output_files/*.rpt
-        retention-days: 7
-
-  # Cores made with Quartus 25.1: built with the public image of Quartus Lite 23.1std.1 that MIRLO64's nightly uses
-  # (named by its digest). For this device 23.1 places and routes as 25.1 does: the same seed gives the same
-  # bitstream. The Saturn needs LLVM 22 for its CD block firmware, MIRLO64 a MIPS GCC (Ubuntu 24.04 still has one).
-  cores-quartus23:
     needs: simulation-regression
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
@@ -380,7 +343,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        core: [ saturn, psx, mirlo64 ]
+        core: [ nes, snes, genesis, neogeo, saturn, psx, mirlo64 ]
     env:
       QUARTUS_IMAGE: docker.io/chriz2600/quartus-lite@sha256:50eac410e54617e93ad6c13d9129f7e52c89108a819ded31e66d1eb4577cd8ef
       QUARTUS_IN_IMAGE: /opt/intelFPGA_lite/23.1/quartus/bin
@@ -442,7 +405,7 @@ jobs:
 
   # The download page: every build of this run, from main (and from a manual run on main)
   site:
-    needs: [ quartus-build, cores, cores-quartus23, profiles ]
+    needs: [ quartus-build, cores, profiles ]
     if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

@@ -31,8 +31,8 @@ Table layout (256 bytes):
 Default table (MAINID of the adapter sent to every node, no vendor frame):
   jvs_vendor.py --node all --mainid "TFURY.COM; JVS Adapter V1.0" -o jvs_vendor.bin
 
-Example (Initial D8, Sega 837-14572: steering A/D 1, gas A/D 2, brake A/D 3 = CH0..2 of node 1):
-  jvs_vendor.py --p1-x 1:0 --p1-y 1:1 --p1-z 1:2 -o jvs_initiald8.bin
+Example (Sega Initial D 5 to 8, I/O board 837-14572: steering A/D 1, gas A/D 2, brake A/D 3 = CH0..2 of node 1):
+  jvs_vendor.py --p1-x 1:0 --p1-y 1:1 --p1-z 1:2 -o sega_initial_D_5678.bin
 
 Example (Time Crisis 4, Namco NA-JV on node 1, recoil solenoid on output 1, lamps A0):
   jvs_vendor.py --node 1 --mainid "namco ltd.;S246;VerA;JPN" --frame "70 18 50 4C 14 40" \\

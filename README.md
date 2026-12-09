@@ -303,7 +303,7 @@ They are sent after the feature check of the node, 10 ms apart (the NA-JV ignore
 
 ```bash
 python3 scripts/jvs_vendor.py --node 1 --mainid "namco ltd.;S246;VerA;JPN" --frame "70 18 50 4C 14 40" -o jvs_vendor.bin
-python3 scripts/jvs_vendor.py --p1-x 1:0 --p1-y 1:1 --p1-z 1:2 -o jvs_initiald8.bin   # Initial D8: steering, gas, brake
+python3 scripts/jvs_vendor.py --p1-x 1:0 --p1-y 1:1 --p1-z 1:2 -o sega_initial_D_5678.bin   # Initial D 5-8: steering, gas, brake
 ```
 
 ### Shared profiles
@@ -315,9 +315,9 @@ python3 scripts/jvs_vendor.py --p1-x 1:0 --p1-y 1:1 --p1-z 1:2 -o jvs_initiald8.
 | `jvs_vendor.bin` | default, loaded at startup: MAINID of the adapter to every node |
 | `jvs_vendor_empty.bin` | standard JVS init, OUTPUT1 at `00 00 00`, no recoil |
 | `jvs_gun_p1.bin` | one gun on node 1 (X CH0, Y CH1), push 1 = trigger, no recoil output |
-| `jvs_namco_timecrisis4.bin` | Time Crisis 4 (Namco NA-JV): Namco init, gun, solenoid and lamps |
+| `namco_timecrisis_4.bin` | Time Crisis 4 (Namco NA-JV): Namco init, gun, solenoid and lamps |
 | `jvs_sega_recoil_test.bin` | two chained SEGA 838-13683B boards: 4 guns, recoil on the LEDs |
-| `jvs_initiald8.bin` | Initial D8 (Sega 837-14572): steering, accelerator, brake |
+| `sega_initial_D_5678.bin` | Sega Initial D 5 to 8 (I/O board 837-14572): steering, accelerator, brake |
 
 The Pocket reads a core's files in `Assets/<platform>/common/` or in the core's own folder, so the profiles are packed once for every platform listed in `profiles/platforms.txt`:
 
