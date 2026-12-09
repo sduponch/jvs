@@ -1,0 +1,8 @@
+# Pocket platforms of the cores that read JVS profiles, one per line.
+# package_profiles.sh puts every profile in Assets/<platform>/common/ of each of them.
+# A new core with JVS support: add its platform here.
+jvs
+nes
+snes
+genesis
+saturn

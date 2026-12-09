@@ -304,6 +304,27 @@ python3 scripts/jvs_vendor.py --node 1 --mainid "namco ltd.;S246;VerA;JPN" --fra
 python3 scripts/jvs_vendor.py --p1-x 1:0 --p1-y 1:1 --p1-z 1:2 -o jvs_initiald8.bin   # Initial D8: steering, gas, brake
 ```
 
+### Shared profiles
+
+`profiles/` is the library of JVS profiles, one per cabinet, shared by every core: a new profile is added here only, never in the core repositories. `profiles/build.sh` is their source: each profile is one `jvs_vendor.py` command there. Add or change a profile in `build.sh`, run it and commit the `.bin` files.
+
+| Profile | Use |
+|---|---|
+| `jvs_vendor.bin` | default, loaded at startup: MAINID of the adapter to every node |
+| `jvs_vendor_empty.bin` | standard JVS init, OUTPUT1 at `00 00 00`, no recoil |
+| `jvs_gun_p1.bin` | one gun on node 1 (X CH0, Y CH1), push 1 = trigger, no recoil output |
+| `jvs_namco_timecrisis4.bin` | Time Crisis 4 (Namco NA-JV): Namco init, gun, solenoid and lamps |
+| `jvs_sega_recoil_test.bin` | two chained SEGA 838-13683B boards: 4 guns, recoil on the LEDs |
+| `jvs_initiald8.bin` | Initial D8 (Sega 837-14572): steering, accelerator, brake |
+
+The Pocket reads a core's files in `Assets/<platform>/common/` or in the core's own folder, so the profiles are packed once for every platform listed in `profiles/platforms.txt`:
+
+```bash
+scripts/package_profiles.sh jvs_profiles.zip   # Assets/<platform>/common/jvs_*.bin, unzip at the SD card root
+```
+
+The cores do not ship profiles: a core with JVS support only adds its platform to `platforms.txt`.
+
 ### Area options
 
 `jvs_ctrl` is about 1,380 ALMs. A core short of room can leave out what it does not use with Verilog macros
