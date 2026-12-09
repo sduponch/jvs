@@ -12,7 +12,8 @@
 
 Each core is built by `scripts/ci/build_core.sh <core> <work dir> <out dir>`, which can also be run by hand
 (Quartus in the PATH): it clones the fork's branch with its submodules (the jvs commit the core pins), compiles every
-variant, reverses the bitstreams' bits for the Pocket and zips the core's `dist` folder. A core added to the page is a
+variant, reverses the bitstreams' bits for the Pocket and zips the core's `dist` folder, with the JVS profile library
+in `Assets/<platform>/common/` when the core has a JVS Profile slot (`scripts/ci/add_profiles.py`). A core added to the page is a
 `build_<core>` function there and a line in the workflow's matrix.
 
 The page lists the builds of its run: a core whose build failed is missing until the next good one.

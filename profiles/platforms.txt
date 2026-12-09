@@ -6,4 +6,3 @@ nes
 snes
 genesis
 saturn
-playstation
