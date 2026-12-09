@@ -1,0 +1,4 @@
+# JVS host for a runtime (jvs_soft) or for jvs_host_seq: framing, escapes, checksums, RS485 DIR, polling by itself.
+# `define JVS_HOST_MLAB (VERILOG_MACRO "JVS_HOST_MLAB=1") puts its buffer in MLABs instead of M10K blocks.
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/jvs_host.sv]
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/jvs_host_seq.sv]
