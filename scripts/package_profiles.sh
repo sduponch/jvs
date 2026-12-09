@@ -11,7 +11,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 grep -vE '^\s*(#|$)' "$SRC/platforms.txt" | while read -r platform; do
     mkdir -p "$TMP/Assets/$platform/common"
-    cp "$SRC"/jvs_*.bin "$TMP/Assets/$platform/common/"
+    cp "$SRC"/*.bin "$TMP/Assets/$platform/common/"
 done
 
 rm -f "$OUT"

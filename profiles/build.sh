@@ -29,5 +29,5 @@ $J --node all --mainid "$ADAPTER" --dout-base "00 00 00" \
    --p1-x 1:0 --p1-y 1:1 --p2-x 1:2 --p2-y 1:3 --p3-x 2:0 --p3-y 2:1 --p4-x 2:2 --p4-y 2:3 \
    -o jvs_sega_recoil_test.bin
 
-# Initial D8 (Sega 837-14572): steering A/D 1, accelerator A/D 2, brake A/D 3 = CH0..2 of node 1
-$J --p1-x 1:0 --p1-y 1:1 --p1-z 1:2 -o jvs_initiald8.bin
+# Sega Initial D 5 to 8 (I/O board 837-14572): steering A/D 1, accelerator A/D 2, brake A/D 3 = CH0..2 of node 1
+$J --p1-x 1:0 --p1-y 1:1 --p1-z 1:2 -o sega_initial_D_5678.bin
