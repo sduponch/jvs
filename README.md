@@ -315,7 +315,7 @@ python3 scripts/jvs_vendor.py --p1-x 1:0 --p1-y 1:1 --p1-z 1:2 -o sega_initial_D
 | `jvs_vendor.bin` | default, loaded at startup: MAINID of the adapter to every node |
 | `jvs_vendor_empty.bin` | standard JVS init, OUTPUT1 at `00 00 00`, no recoil |
 | `jvs_gun_p1.bin` | one gun on node 1 (X CH0, Y CH1), push 1 = trigger, no recoil output |
-| `jvs_namco_timecrisis4.bin` | Time Crisis 4 (Namco NA-JV): Namco init, gun, solenoid and lamps |
+| `namco_timecrisis_4.bin` | Time Crisis 4 (Namco NA-JV): Namco init, gun, solenoid and lamps |
 | `jvs_sega_recoil_test.bin` | two chained SEGA 838-13683B boards: 4 guns, recoil on the LEDs |
 | `sega_initial_D_5678.bin` | Sega Initial D 5 to 8 (I/O board 837-14572): steering, accelerator, brake |
 

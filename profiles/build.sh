@@ -19,7 +19,7 @@ $J --p1-x 1:0 --p1-y 1:1 --recoil-trigger "02 00" --dout-base "00 00 00" -o jvs_
 
 # Time Crisis 4 (Namco NA-JV): Namco init, gun on node 1 CH0 (inverted) / CH1, solenoid on output 1, lamps A0
 $J --node 1 --mainid "namco ltd.;S246;VerA;JPN" --frame "70 18 50 4C 14 40" \
-   --p1-x 1:0:i --p1-y 1:1 --dout-base "00 A0 00" --dout-recoil-mask "80 00 00" -o jvs_namco_timecrisis4.bin
+   --p1-x 1:0:i --p1-y 1:1 --dout-base "00 A0 00" --dout-recoil-mask "80 00 00" -o namco_timecrisis_4.bin
 
 # Two chained SEGA 838-13683B boards: 4 guns, recoil on the LEDs 1 / 2 of each board, push 1 = trigger
 $J --node all --mainid "$ADAPTER" --dout-base "00 00 00" \
