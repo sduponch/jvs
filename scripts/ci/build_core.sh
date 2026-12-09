@@ -31,7 +31,8 @@ summarize() {   # the fit and the timing of the last compile, for the page
     neg=$(grep -h '^Slack' "$o"/*.sta.summary 2>/dev/null | awk '$3 < 0' | wc -l)
     STATS+=("$alms, $neg negative slack(s)")
 }
-pack() {   # pack <dist dir>: the zip of the dist folder's contents, and the page's record
+pack() {   # pack <dist dir>: the zip of the dist folder's contents (with the JVS profiles), and the page's record
+    python3 -I "$HERE/add_profiles.py" "$1" "$HERE/../../profiles"
     rm -f "$OUT/$CORE.zip"
     (cd "$1" && zip -qr "$OUT/$CORE.zip" .)
     python3 -I - "$OUT/$CORE.json" "$CORE" "$NAME" "$REPO" "$BRANCH" "$COMMIT" "${STATS[@]}" <<'EOF'

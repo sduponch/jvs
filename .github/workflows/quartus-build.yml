@@ -285,8 +285,11 @@ jobs:
 
     - name: Record JVS_Debugger for the download page
       run: |
-        mkdir -p builds
-        cp JVS_Debugger/package/jvs_debugger_complete_package.zip builds/jvs_debugger.zip
+        mkdir -p builds jvs_debugger_pkg
+        (cd jvs_debugger_pkg && unzip -q ../JVS_Debugger/package/jvs_debugger_complete_package.zip)
+        J=JVS_Debugger/src/fpga/analogizer/jvs     # (this jvs branch, the submodule set above)
+        python3 "$J/scripts/ci/add_profiles.py" jvs_debugger_pkg "$J/profiles"     # the profile library, as in the cores' zips
+        (cd jvs_debugger_pkg && zip -qr ../builds/jvs_debugger.zip .)
         python3 - <<'PY'
         import json, datetime, subprocess, re
         fits = []
